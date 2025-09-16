@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SolidWorks Phone Case Tutorial | Guided Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f4f7f9;
+            --card-bg-color: #ffffff;
+            --text-color: #333d49;
+            --heading-color: #1e293b;
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --success-color: #28a745;
+            --success-hover: #218838;
+            --border-color: #e2e8f0;
+            --shadow-color: rgba(0, 0, 0, 0.07);
+        }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+        }
+        #page-dim-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background-color: rgba(0, 0, 0, 0.85);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            cursor: pointer;
+        }
+        #page-dim-overlay.visible { opacity: 1; visibility: visible; }
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { font-size: 2.5rem; color: var(--heading-color); }
+        h2 { border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-top: 40px; color: var(--heading-color);}
+        h3 { color: var(--heading-color); font-size: 1.25rem; }
+        
+        .step {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .step.is-active-step {
+            position: relative;
+            z-index: 1001;
+        }
+
+        .video-wrapper { position: relative; margin-top: 20px; border-radius: 10px; overflow: hidden; }
+        .player-container { position: relative; padding-bottom: 56.25%; height: 0; background: #000; }
+        .player-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .video-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            gap: 15px; opacity: 0; visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+            color: white; font-size: 1.2em; font-weight: 600; text-align: center; padding: 20px; box-sizing: border-box;
+        }
+        .video-overlay.visible { opacity: 1; visibility: visible; }
+        
+        .replay-next-overlay { 
+            background-color: rgba(0, 0, 0, 0.75); 
+            flex-direction: column-reverse; /* Puts Next Step on top */
+        }
+        .replay-next-overlay button {
+            width: 80%;
+            max-width: 300px;
+            padding: 15px; font-size: 18px; font-weight: 600;
+            border: none; border-radius: 8px; cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            box-sizing: border-box;
+        }
+        .replay-next-overlay button:hover { transform: scale(1.03); }
+        .next-btn { background-color: var(--success-color); color: white; }
+        .next-btn:hover { background-color: var(--success-hover); }
+        .replay-btn { background-color: transparent; color: white; border: 2px solid white; }
+        .replay-btn:hover { background-color: rgba(255, 255, 255, 0.1); }
+        
+        .completed-overlay { background-color: rgba(40, 167, 69, 0.85); }
+        .completed-overlay::before { content: '✔️'; font-size: 3.5em; }
+
+        .play-prompt-overlay { background-color: rgba(0, 123, 255, 0.85); cursor: pointer; }
+        .play-prompt-overlay::before { 
+            content: '▶'; 
+            font-size: 4em;
+            line-height: 1;
+            text-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+        .play-prompt-overlay span { font-size: 1.2em; margin-top: -10px; }
+        
+        .prerequisite-overlay {
+            background-color: rgba(52, 58, 64, 0.85);
+            font-size: 1.1em;
+            cursor: not-allowed;
+        }
+        .prerequisite-overlay::before { content: '🔒'; font-size: 3em; margin-bottom: 5px; }
+        
+        .playback-controls-overlay {
+            justify-content: flex-end;
+            align-items: flex-start;
+            padding: 15px;
+            background: none;
+            pointer-events: none;
+        }
+        .step.is-active-step .video-wrapper:hover .playback-controls-overlay {
+            opacity: 1;
+            visibility: visible;
+        }
+        .restart-btn {
+            pointer-events: all;
+            background-color: rgba(0,0,0,0.5);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.7);
+            border-radius: 50%;
+            width: 44px; /* Good touch target size */
+            height: 44px;
+            font-size: 22px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0;
+            cursor: pointer;
+            line-height: 1;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .restart-btn:hover {
+             background-color: rgba(0,0,0,0.8);
+             transform: rotate(-45deg);
+        }
+
+        /* --- Mobile Compatibility --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            h3 { font-size: 1.1rem; }
+            .step { padding: 20px; }
+            .container { margin: 20px auto; padding: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="page-dim-overlay"></div>
+
+    <div class="container">
+        <header>
+            <h1>SolidWorks Phone Case Tutorial</h1>
+            <p>A guided learning experience. Follow the steps below to complete the project.</p>
+        </header>
+        <main id="steps-container"></main>
+    </div>
+
+    <script>
+        const steps = [
+             {
+                title: "Part 1: Project Setup and Assembly",
+                subtitle: "1. Get the Phone Model & Save Your Work",
+                instructions: "Download the <code>PART</code> file and save a copy to a secure project folder. Then, create a new assembly from the part.",
+                videoId: '8twIvJJ-9vE',
+                start: 12,
+                end: 102
+            },
+            {
+                title: "Part 2: Creating the Main Case Structure",
+                subtitle: "2. Insert and Rename a New Part",
+                instructions: "In your assembly, insert a new part and rename it to <strong>\"Case\"</strong> in the FeatureManager Design Tree.",
+                videoId: '8twIvJJ-9vE',
+                start: 360,
+                end: 410
+            },
+            {
+                subtitle: "3. Create a Center Sketch Plane",
+                instructions: "Edit the <strong>\"Case\"</strong> part and create a new reference plane that cuts through the middle of the phone model.",
+                videoId: '8twIvJJ-9vE',
+                start: 510,
+                end: 599
+            },
+            {
+                subtitle: "4. Sketch and Extrude the Case Outline",
+                instructions: "On the new plane, sketch the case outline by offsetting the phone's edge by <strong>0.08 inches</strong>. Extrude the sketch using the <strong>Mid Plane</strong> option to a depth of <strong>0.25 inches</strong>.",
+                videoId: '8twIvJJ-9vE',
+                start: 645,
+                end: 826
+            },
+            {
+                subtitle: "5. Hollow Out the Case",
+                instructions: "Use the <strong>Shell</strong> tool with a thickness of <strong>0.06 inches</strong> to hollow out the case, removing the top face.",
+                videoId: '8twIvJJ-9vE',
+                start: 849,
+                end: 889
+            },
+            {
+                title: "Part 3: Adding Cutouts",
+                subtitle: "6. Cutout for Charging Port",
+                instructions: "Sketch a rectangle on the front face of the case to cover the port areas and create an <strong>Extruded Cut</strong> set to <strong>Through All</strong>.",
+                videoId: '8twIvJJ-9vE',
+                start: 1048,
+                end: 1183
+            },
+             {
+                subtitle: "7. Cutout for Side Buttons & Camera",
+                instructions: "Repeat the sketch and <strong>Extruded Cut</strong> process for the side buttons and the camera on the back.",
+                videoId: '8twIvJJ-9vE',
+                start: 1707,
+                end: 1999
+            },
+            {
+                title: "Part 4: Finishing Touches",
+                subtitle: "8. Create and Extrude Corner Ledges",
+                instructions: "To secure the phone, sketch four small profiles on the inner corners of the case's rim and extrude them inwards by <strong>0.05 inches</strong>.",
+                videoId: '8twIvJJ-9vE',
+                start: 1241,
+                end: 1527
+            },
+            {
+                subtitle: "9. Fillet All Edges",
+                instructions: "Use the <strong>Fillet</strong> tool with a radius of <strong>0.05 inches</strong> to round all sharp edges for a smooth, finished look.",
+                videoId: '8twIvJJ-9vE',
+                start: 2088,
+                end: 2171
+            },
+            {
+                title: "Part 5: Final Review",
+                subtitle: "10. Review Your Work",
+                instructions: "Hide the phone model to inspect your case, then show it again to see the final assembly.",
+                videoId: '8twIvJJ-9vE',
+                start: 2111,
+                end: 2384
+            }
+        ];
+
+        const players = [];
+        let currentInterval = null;
+        let activeVideoIndex = null;
+
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            const container = document.getElementById('steps-container');
+            let currentTitle = "";
+            
+            steps.forEach((step, index) => {
+                if (step.title && step.title !== currentTitle) {
+                    currentTitle = step.title;
+                    container.insertAdjacentHTML('beforeend', `<h2>${currentTitle}</h2>`);
+                }
+
+                const isLastStep = index === steps.length - 1;
+                const stepHTML = `
+                    <div class="step" data-step-index="${index}">
+                        <h3>${step.subtitle}</h3>
+                        <p>${step.instructions}</p>
+                        <div class="video-wrapper">
+                            <div class="player-container"><div id="player-${index}"></div></div>
+                            <div id="playback-controls-overlay-${index}" class="video-overlay playback-controls-overlay">
+                                <button class="restart-btn" data-index="${index}" title="Restart Step">🔄</button>
+                            </div>
+                            <div id="replay-next-overlay-${index}" class="video-overlay replay-next-overlay">
+                                ${!isLastStep ? `<button class="next-btn" data-index="${index}">Next Step</button>` : ''}
+                                <button class="replay-btn" data-index="${index}">Replay Step</button>
+                            </div>
+                            <div id="completed-overlay-${index}" class="video-overlay completed-overlay"><span>Step Completed</span></div>
+                            <div id="play-prompt-overlay-${index}" class="video-overlay play-prompt-overlay" data-index="${index}"><span class="prompt-text"></span></div>
+                            <div id="prerequisite-overlay-${index}" class="video-overlay prerequisite-overlay"><span>Please complete the previous step first.</span></div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', stepHTML);
+
+                players[index] = new YT.Player(`player-${index}`, {
+                    videoId: step.videoId,
+                    playerVars: { 'playsinline': 1, 'rel': 0, 'modestbranding': 1, 'controls': 0, 'disablekb': 1 },
+                });
+            });
+            
+            setupInitialState();
+            setupEventListeners();
+        }
+
+        function setupInitialState() {
+            steps.forEach((_, index) => {
+                const promptText = document.querySelector(`[data-step-index="${index}"] .prompt-text`);
+                if (index === 0) {
+                    promptText.textContent = 'Start Tutorial';
+                    document.getElementById(`play-prompt-overlay-0`).classList.add('visible');
+                } else {
+                    promptText.textContent = 'Start Step';
+                    document.getElementById(`prerequisite-overlay-${index}`).classList.add('visible');
+                }
+            });
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.replay-btn, .play-prompt-overlay').forEach(button => {
+                button.addEventListener('click', (e) => playSection(e.currentTarget.dataset.index));
+            });
+            
+            document.querySelectorAll('.next-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const currentIndex = e.currentTarget.dataset.index;
+                    const nextIndex = parseInt(currentIndex, 10) + 1;
+                    
+                    document.getElementById(`replay-next-overlay-${currentIndex}`).classList.remove('visible');
+                    document.getElementById(`completed-overlay-${currentIndex}`).classList.add('visible');
+                    
+                    const nextStepEl = document.querySelector(`[data-step-index="${nextIndex}"]`);
+                    if (nextStepEl) {
+                        document.getElementById(`prerequisite-overlay-${nextIndex}`).classList.remove('visible');
+                        document.getElementById(`play-prompt-overlay-${nextIndex}`).classList.add('visible');
+                        nextStepEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            });
+            
+            document.getElementById('page-dim-overlay').addEventListener('click', () => {
+                if (activeVideoIndex !== null) {
+                    const player = players[activeVideoIndex];
+                    player.pauseVideo();
+                    deactivateFocusMode();
+
+                    const promptOverlay = document.getElementById(`play-prompt-overlay-${activeVideoIndex}`);
+                    promptOverlay.querySelector('.prompt-text').textContent = 'Resume Watching';
+                    promptOverlay.classList.add('visible');
+                }
+            });
+
+            document.querySelectorAll('.restart-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = e.currentTarget.dataset.index;
+                    const player = players[index];
+                    const step = steps[index];
+                    if (player && step) {
+                        player.seekTo(step.start, true);
+                    }
+                });
+            });
+        }
+
+        function activateFocusMode(index) {
+            const stepElement = document.querySelector(`[data-step-index="${index}"]`);
+            document.getElementById('page-dim-overlay').classList.add('visible');
+            stepElement.classList.add('is-active-step');
+            activeVideoIndex = index;
+        }
+
+        function deactivateFocusMode() {
+            if (activeVideoIndex !== null) {
+                const stepElement = document.querySelector(`[data-step-index="${activeVideoIndex}"]`);
+                if (stepElement) {
+                    stepElement.classList.remove('is-active-step');
+                }
+            }
+            document.getElementById('page-dim-overlay').classList.remove('visible');
+        }
+
+        function playSection(index) {
+            const player = players[index];
+            const step = steps[index];
+            if (!player || !step) return;
+
+            ['replay-next', 'completed', 'play-prompt', 'prerequisite'].forEach(type => {
+                document.getElementById(`${type}-overlay-${index}`).classList.remove('visible');
+            });
+
+            const promptText = document.querySelector(`[data-step-index="${index}"] .prompt-text`);
+            promptText.textContent = index === 0 ? 'Start Tutorial' : 'Start Step';
+
+            activateFocusMode(index);
+
+            if (currentInterval) clearInterval(currentInterval);
+
+            const playWhenReady = () => player.playVideo();
+
+            if (player.getPlayerState() !== YT.PlayerState.PLAYING && player.getPlayerState() !== YT.PlayerState.BUFFERING) {
+                if (player.getCurrentTime() < step.start || player.getCurrentTime() > step.end) {
+                    player.seekTo(step.start, true);
+                }
+                
+                if (player.getPlayerState() === YT.PlayerState.UNSTARTED) {
+                    player.addEventListener('onReady', playWhenReady);
+                } else {
+                    playWhenReady();
+                }
+            }
+
+            currentInterval = setInterval(() => {
+                if (typeof player.getCurrentTime !== 'function') return;
+
+                if (player.getCurrentTime() >= step.end) {
+                    player.pauseVideo();
+                    clearInterval(currentInterval);
+                    document.getElementById(`replay-next-overlay-${index}`).classList.add('visible');
+                    deactivateFocusMode();
+                    activeVideoIndex = null;
+                }
+            }, 250);
+        }
+    </script>
+</body>
+</html>
